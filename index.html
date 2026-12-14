@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Batalha na Banda</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2252%22 font-size=%2252%22>🇦🇴</text></svg>">
+<meta name="claude:search" content="Batalha na Banda é um jogo 2D de simulação de vida angolana. Nasces numa província aleatória, personalizas o personagem, exploras uma cidade, trabalhas, estudas, compras, viajas pelas 21 províncias e disputas batalhas de dança e força na banda. Estilo pixel art, cores da bandeira de Angola, progresso guardado no browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--red:#ef1748;--gold:#ffc928;--bg:#090b12;--surface:#151827;--surface-2:#1d2134;--text:#f7f7fb;--muted:#a9aec4;--line:rgba(255,255,255,.09);--shadow:0 20px 60px rgba(0,0,0,.38);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:var(--surface-2);color:var(--text);font-weight:750;transition:.16s ease;box-shadow:0 5px 14px rgba(0,0,0,.12)}
+button:hover:not(:disabled){transform:translateY(-1px);border-color:rgba(255,255,255,.22);background:#292d44}
+button:active:not(:disabled){transform:translateY(0) scale(.98)}
+button:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.6)}
+.gold{background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#171000;border:0}.gold:hover:not(:disabled){background:linear-gradient(135deg,#ffd95c,#ffad38)}
+#menu{display:flex;position:relative;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:100%;padding:24px;text-align:center;background:radial-gradient(circle at 20% 15%,rgba(239,23,72,.22),transparent 30%),radial-gradient(circle at 82% 82%,rgba(255,201,40,.13),transparent 28%),linear-gradient(145deg,#100711,#090b12 65%,#171204)}
+#menu:before,#menu:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.06);pointer-events:none}
+#menu:before{width:420px;height:420px;top:-250px;right:-180px}#menu:after{width:260px;height:260px;bottom:-170px;left:-120px}
+#menu .flag{font-size:38px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+h1{font-size:clamp(42px,10vw,76px);line-height:.84;letter-spacing:-.055em;margin:8px 0 14px;font-weight:950;text-transform:uppercase;background:linear-gradient(180deg,#fff3a6,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(5px 6px 0 rgba(239,23,72,.72))}
+#menu p{color:var(--muted);font-size:clamp(14px,2vw,17px)}
+#menu button{width:min(280px,80vw);min-height:48px}
+#game{display:none;max-width:980px;margin:auto;padding:12px}
+#hud{display:grid;grid-template-columns:repeat(5,minmax(115px,1fr));gap:8px;font-size:12px;margin-bottom:10px}
+.st{min-height:54px;background:linear-gradient(145deg,rgba(29,33,52,.96),rgba(20,23,38,.96));border:1px solid var(--line);border-radius:13px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.bar{height:6px;border-radius:999px;background:#080912;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;box-shadow:0 0 10px currentColor}
+canvas{width:100%;display:block;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:#000;image-rendering:pixelated;box-shadow:var(--shadow)}
+#ctl{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap}
+#pad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,46px);gap:5px}#pad button{padding:0;touch-action:none}
+#bar2{display:flex;gap:7px;flex-wrap:wrap}
+#missions{background:rgba(21,24,39,.88);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px;color:var(--muted)}
+#modal{position:fixed;inset:0;background:rgba(3,4,8,.78);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+#box{background:linear-gradient(145deg,#202438,#141725);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px;max-width:540px;width:100%;max-height:92vh;overflow:auto;box-shadow:var(--shadow)}
+#box h2{margin:0 0 12px;color:var(--gold);font-size:22px}#mbtn{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--red);padding:10px 16px;border:1px solid rgba(255,255,255,.16);border-radius:999px;z-index:9;display:none;font-weight:800;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;padding:4px 0}
+#mapbox{position:relative;height:340px;background:radial-gradient(circle at 55% 45%,#243152,#11172a 70%);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#mapbox button{position:absolute;padding:3px 6px;font-size:9px;transform:translate(-50%,-50%);border-radius:999px}
+.hp{height:16px;background:#090a10;border-radius:999px;overflow:hidden}.hp i{display:block;height:100%;background:linear-gradient(90deg,#29b94d,#62dc78);border-radius:999px}
+@media(max-width:700px){#game{padding:7px}#hud{grid-template-columns:repeat(2,minmax(120px,1fr));gap:5px}#hud .st:first-child{grid-column:span 2}#ctl{align-items:flex-end}#bar2{flex:1;justify-content:flex-end}#bar2 button{padding:9px 10px;font-size:12px}canvas{border-radius:12px}}
+</style>
+</head>
+<body>
+<div id="menu">
+ <div class="flag">🇦🇴</div><h1>BATALHA<br>NA BANDA</h1>
+ <p style="max-width:420px;margin:0 0 8px">A vida não escolhe onde nasces. Tu escolhes como vais vencer.</p>
+ <button class="gold" id="bPlay">Jogar</button><button id="bOpt">Opções</button><button id="bCred">Créditos</button><button id="bExit">Sair</button>
+</div>
+<div id="game">
+ <div id="hud"></div>
+ <canvas id="cv" width="640" height="360"></canvas>
+ <div id="ctl">
+  <div id="pad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
+  <div id="bar2"><button class="gold" id="bAct">Entrar (E)</button><button id="bMap">🗺 Mapa</button><button id="bMis">🎯 Missões</button><button id="bSave">💾 Guardar</button><button id="bMenu">☰ Menu</button></div>
+ </div>
+ <div id="missions"></div>
+</div>
+<div id="modal"><div id="box"><h2 id="mt"></h2><div id="mb"></div><div id="mbtn"></div></div></div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>'Kz '+Math.round(n).toLocaleString('pt-PT');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+// ---------- Dados ----------
+const PROV=[['Cabinda','Cabinda',17,6,1.3],['Zaire','M’banza Kongo',24,14,1],['Uíge','Uíge',33,19,.95],['Bengo','Caxito',23,25,1],['Icolo e Bengo','Catete',22,30,1.1],['Luanda','Luanda',15,33,1.5],['Cuanza Norte','N’dalatando',31,30,.9],['Malanje','Malanje',45,28,.9],['Lunda Norte','Dundo',67,16,1.1],['Lunda Sul','Saurimo',67,31,.9],['Cuanza Sul','Sumbe',27,43,.95],['Bié','Cuíto',47,49,.85],['Moxico','Luena',72,48,.85],['Moxico Leste','Cazombo',84,52,.8],['Benguela','Benguela',20,53,1.1],['Huambo','Huambo',37,56,.95],['Huíla','Lubango',29,69,1],['Namibe','Moçâmedes',17,75,1],['Cubango','Menongue',54,74,.85],['Cunene','Ondjiva',36,88,.9],['Cuando','Mavinga',73,79,.8]];
+const BAIRROS={Luanda:['Sambizanga','Cazenga','Talatona','Miramar','Viana','Kilamba','Rangel'],Benguela:['Compão','Praia Morena','Lobito Centro'],Huambo:['Cidade Alta','São Pedro','Calomanda']};
+const CLASSES=[['pobre',45,2000,'Família humilde, a vida exige luta desde cedo.',500],['média',40,10000,'Família trabalhadora, com o essencial garantido.',1500],['rica',15,60000,'Família abastada, mas o futuro ainda depende de ti.',4000]];
+const JOBS=[{n:'Vendedor',s:1000,a:14,e:0},{n:'Mototaxista',s:1500,a:16,e:0,mota:1},{n:'Operário',s:1800,a:18,e:0},{n:'Mecânico',s:2200,a:18,e:2},{n:'Funcionário público',s:2500,a:20,e:3},{n:'Professor',s:4000,a:22,e:6},{n:'Engenheiro',s:7000,a:24,e:9},{n:'Médico',s:12000,a:26,e:10}];
+const MIS=[['Comer a primeira refeição',s=>s.f.ate,2000],['Ajudar os pais',s=>s.f.help,2000],['Estudar até ao nível 3',s=>edu(s)>=3,3000],['Conseguir o primeiro emprego',s=>s.turns>0,5000],['Viajar para outra província',s=>s.f.trav,5000],['Comprar uma mota',s=>s.own.mota,10000],['Alugar uma casa',s=>s.f.rent,10000],['Terminar os estudos (nível 10)',s=>edu(s)>=10,30000],['Abrir uma empresa',s=>s.own.biz,50000],['Construir uma família',s=>s.f.fam,80000],['Tornar-me financeiramente independente (Kz 5.000.000)',s=>s.money>=5e6,500000]];
+const OPT={hair:['Afro','Tranças','Corte baixo','Careca','High top'],hc:['#111','#3b2314','#1b3a8a','#c0392b','#c9a227'],skin:['#c48a5f','#a8714a','#8d5a3b','#6b3f26','#4a2a18'],shirt:['#cc092f','#111','#f2b705','#2c6fbb','#eeeeee','#2e8b57'],shoe:['#fff','#111','#cc092f'],cap:['Sem boné','Boné'],gl:['Sem óculos','Óculos']};
+const KEYS=['hair','hc','skin','shirt','shoe','cap','gl'],LBL={hair:'Cabelo',hc:'Cor do cabelo',skin:'Tom de pele',shirt:'Camisola',shoe:'Calçado',cap:'Boné',gl:'Óculos'};
+const stage=a=>a<3?'Bebé':a<12?'Criança':a<18?'Adolescente':a<30?'Jovem':a<60?'Adulto':'Idoso';
+const edu=s=>Math.floor(s.eduPts/10);
+let S=null,keys={},near=null,tick=null;
+// ---------- Utilitários UI ----------
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function modal(t,b,btns){$('mt').textContent=t;$('mb').innerHTML=b;const m=$('mbtn');m.innerHTML='';btns.forEach(([l,f,d,c])=>{const e=document.createElement('button');e.textContent=l;e.disabled=!!d;if(c)e.className=c;e.onclick=f;m.appendChild(e)});$('modal').style.display='flex'}
+const closeM=()=>$('modal').style.display='none';
+const isOpen=()=>$('modal').style.display==='flex';
+function pay(c,fn,msg){if(S.money<c){toast('Sem dinheiro suficiente');return false}S.money-=c;fn&&fn();msg&&toast(msg);hud();return true}
+function save(q){try{localStorage.setItem('bnb_save',JSON.stringify(S));if(!q)toast('Progresso guardado 💾')}catch(e){if(!q)toast('Não foi possível guardar')}}
+function load(){try{return JSON.parse(localStorage.getItem('bnb_save'))}catch(e){return null}}
+// ---------- Personagem ----------
+function drawChar(c,x,y,a,sc,old){c.save();c.translate(x,y);c.scale(sc,sc);const hc=old?'#ddd':OPT.hc[a.hc],sk=OPT.skin[a.skin];
+ c.fillStyle='#223';c.fillRect(-5,-14,4,12);c.fillRect(1,-14,4,12);c.fillStyle=OPT.shoe[a.shoe];c.fillRect(-6,-3,6,3);c.fillRect(1,-3,6,3);
+ c.fillStyle=OPT.shirt[a.shirt];c.fillRect(-7,-30,14,17);c.fillStyle=sk;c.fillRect(-10,-29,3,12);c.fillRect(7,-29,3,12);
+ c.fillStyle=hc;if(a.hair==0){c.beginPath();c.arc(0,-40,10,0,7);c.fill()}if(a.hair==1){c.fillRect(-8,-42,3,14);c.fillRect(5,-42,3,14);c.fillRect(-2,-46,4,6)}
+ c.fillStyle=sk;c.beginPath();c.arc(0,-37,7,0,7);c.fill();
+ c.fillStyle=hc;if(a.hair==1||a.hair==2||a.hair==4){c.beginPath();c.arc(0,-38,7.5,Math.PI,0);c.fill()}if(a.hair==4)c.fillRect(-5,-51,10,8);
+ c.fillStyle='#000';c.fillRect(-3,-37,2,2);c.fillRect(2,-37,2,2);
+ if(a.cap){c.fillStyle='#cc092f';c.fillRect(-8,-46,16,4);c.fillRect(0,-43,11,2)}
+ if(a.gl){c.strokeStyle='#000';c.lineWidth=1;c.strokeRect(-5,-39,4,4);c.strokeRect(1,-39,4,4)}c.restore()}
+// ---------- Mundo ----------
+const BLD=[{id:'casa',l:'Casa',x:20,y:20,w:90,h:80,c:'#c2703d'},{id:'escola',l:'Escola',x:130,y:20,w:90,h:80,c:'#3a78c2'},{id:'mercado',l:'Mercado',x:240,y:20,w:90,h:80,c:'#d98c1f'},{id:'trab',l:'Emprego',x:350,y:20,w:90,h:80,c:'#6b6f8a'},{id:'hosp',l:'Hospital',x:460,y:20,w:90,h:80,c:'#e8e8ee'},
+ {id:'loja',l:'Loja',x:20,y:250,w:100,h:80,c:'#a0357a'},{id:'stand',l:'Stand',x:140,y:250,w:100,h:80,c:'#2e8b57'},{id:'banda',l:'Banda',x:260,y:250,w:100,h:80,c:'#cc092f'},{id:'est',l:'Estação',x:380,y:250,w:100,h:80,c:'#8a6f3a'}];
+const NPC=Array.from({length:6},(_,i)=>({x:Math.random()*600,y:150+Math.random()*60,v:(Math.random()<.5?-1:1)*(.3+Math.random()*.4),a:{hair:i%5,hc:i%5,skin:i%5,shirt:(i*2)%6,shoe:i%3,cap:i%2,gl:0}}));
+let busX=0;
+const cx=$('cv').getContext('2d');
+function loop(){requestAnimationFrame(loop);if(!S||$('game').style.display!=='block')return;
+ const sp=(S.own.mota?2.6:1.8)+(S.own.carro?.6:0);let dx=0,dy=0;
+ if(!isOpen()){if(keys.left)dx=-1;if(keys.right)dx=1;if(keys.up)dy=-1;if(keys.down)dy=1;}
+ S.px=clamp(S.px+dx*sp,12,628);S.py=clamp(S.py+dy*sp,70,345);
+ const h=(PROV.findIndex(p=>p[0]==S.prov)*37)%360;
+ cx.fillStyle='#7ab8e8';cx.fillRect(0,0,640,360);cx.fillStyle=`hsl(${h},25%,32%)`;cx.fillRect(0,100,640,260);
+ cx.fillStyle='#3a3a44';cx.fillRect(0,125,640,115);cx.fillStyle='#e8d34a';for(let i=0;i<640;i+=40)cx.fillRect(i,180,22,3);
+ BLD.forEach(b=>{cx.fillStyle=b.c;cx.fillRect(b.x,b.y,b.w,b.h);cx.fillStyle='#0004';cx.fillRect(b.x,b.y,b.w,12);cx.fillStyle='#ffe9a0';for(let i=0;i<3;i++)for(let j=0;j<2;j++)cx.fillRect(b.x+12+i*28,b.y+22+j*24,14,14);
+  cx.fillStyle='#fff';cx.font='bold 12px system-ui';cx.textAlign='center';cx.fillText(b.l,b.x+b.w/2,b.y+10);cx.fillStyle='#2b1a0e';cx.fillRect(b.x+b.w/2-8,b.y+b.h-22,16,22)});
+ [[8,112],[232,112],[452,112],[570,112],[560,240]].forEach(([x,y])=>{cx.fillStyle='#5a3a1a';cx.fillRect(x,y-30,4,30);cx.fillStyle='#2e9b3a';cx.fillRect(x-12,y-38,28,6);cx.fillRect(x-6,y-44,16,6)});
+ busX=(busX+1.2)%760;cx.fillStyle='#f2b705';cx.fillRect(busX-90,134,80,34);cx.fillStyle='#8cd';cx.fillRect(busX-84,139,64,12);cx.fillStyle='#000';cx.beginPath();cx.arc(busX-70,168,6,0,7);cx.arc(busX-30,168,6,0,7);cx.fill();
+ NPC.forEach(n=>{n.x+=n.v;if(n.x<0||n.x>640)n.v*=-1;drawChar(cx,n.x,n.y+20,n.a,.8)});
+ near=null;BLD.forEach(b=>{if(S.px>b.x-18&&S.px<b.x+b.w+18&&S.py>b.y-10&&S.py<b.y+b.h+34)near=b});
+ if(near){cx.strokeStyle='#f2b705';cx.lineWidth=3;cx.strokeRect(near.x-2,near.y-2,near.w+4,near.h+4)}
+ const age=S.age;drawChar(cx,S.px,S.py,S.app,age<3?.5:age<12?.75:age<18?.9:1,age>=60);
+ cx.fillStyle='#000a';cx.fillRect(0,0,640,22);cx.fillStyle='#fff';cx.font='bold 12px system-ui';cx.textAlign='left';cx.fillText(`📍 ${S.city}, ${S.prov} · ${S.bairro}`,8,15);
+ $('bAct').textContent=near?`Entrar: ${near.l} (E)`:'Aproxima-te de um edifício';$('bAct').disabled=!near}
+function hud(){if(!S)return;const b=(v,c)=>`<div class="bar"><i style="width:${clamp(v)}%;background:${c}"></i></div>`;
+ $('hud').innerHTML=`<div class="st">${stage(S.age)} · ${S.age} anos<br><small>${fmt(S.money)}</small></div><div class="st">❤ Saúde${b(S.hp,'#e33')}</div><div class="st">🍞 Fome${b(S.food,'#e90')}</div><div class="st">⚡ Energia${b(S.en,'#3b6')}</div><div class="st">🎓 Nível ${edu(S)}<br><small>⭐ Rep. ${S.rep}</small></div>`;
+ const m=MIS.map((x,i)=>`${S.mdone[i]?'✅':'⬜'} ${x[0]}`);$('missions').innerHTML='<b>Missões</b><br>'+m.slice(0,5).join('<br>')+'<br><small>Abre 🎯 para ver todas</small>'}
+function checkMis(){MIS.forEach((m,i)=>{if(!S.mdone[i]&&m[1](S)){S.mdone[i]=1;S.money+=m[2];toast(`Missão cumprida! +${fmt(m[2])}`)}})}
+// ---------- Tempo ----------
+function step(){if(!S||isOpen()||$('game').style.display!=='block')return;
+ if(S.age<6){S.age++;toast(stage(S.age)+' · '+S.age+' anos');hud();return}
+ S.day++;S.food-=2.5;S.en=clamp(S.en+1.5);if(S.food<=0){S.hp-=4;S.food=0}if(S.food>60&&S.hp<100)S.hp+=.5;
+ if(S.own.biz)S.money+=700;
+ if(S.day%10==0)bills();
+ if(S.day%20==0){S.age++;toast(`Fizeste ${S.age} anos`);if(S.age==18||S.age==12||S.age==30||S.age==60)toast('Nova fase: '+stage(S.age))}
+ S.hp=clamp(S.hp);if(S.hp<=0||(S.age>=70&&S.day%20==0&&Math.random()<(S.age-69)*.04))return die();
+ checkMis();hud();save(1)}
+function bills(){const k=PROV.find(p=>p[0]==S.prov)[4];
+ if(S.age<18){S.money+=CLASSES[S.cls][4];return}
+ if(S.age>=60&&S.turns>=15)S.money+=20000;
+ const items=[['Água',1200],['Energia',2500],['Internet',6000],['Transporte',S.own.mota?0:3000],['Renda',S.own.casa?0:(S.f.rent?30000:0)]];
+ let tot=items.reduce((a,b)=>a+b[1],0)*k;if(S.money>=tot){S.money-=tot;toast('Contas pagas: '+fmt(tot))}else{S.money=0;S.hp-=8;S.rep-=1;toast('Sem dinheiro para as contas!')}}
+function die(){clearInterval(tick);const a=S.age;localStorage.removeItem('bnb_save');modal('Fim da vida 🕊','<p>Viveste '+a+' anos em '+S.prov+'. Cumpriste '+S.mdone.filter(Boolean).length+' missões e deixaste '+fmt(S.money)+'. A tua história fica na banda.</p>',[['Nova vida',()=>{closeM();newGame()},0,'gold'],['Menu',()=>{closeM();toMenu()}]])}
+// ---------- Menus de edifícios ----------
+function openB(b){const f={casa,escola,mercado,trab,hosp,loja,stand,banda,est}[b.id];f()}
+function casa(){modal('🏠 Casa','Renda estimada: '+fmt(30000*PROV.find(p=>p[0]==S.prov)[4])+'/mês. '+(S.own.casa?'Casa própria ✔':S.f.rent?'Casa arrendada ✔':''),[
+ ['Dormir (+energia)',()=>{S.en=100;S.day++;S.hp=clamp(S.hp+5);hud();casa()}],['Comer em casa (+30 fome)',()=>{S.food=clamp(S.food+30);S.f.ate=1;S.money-=0;checkMis();hud();casa()}],
+ ['Ajudar os pais (Kz 1.000)',()=>{if(pay(1000,()=>{S.f.help=1;S.rep+=2}, 'Os teus pais agradecem 💛'))checkMis();casa()}],
+ ['Visual do personagem',()=>custom()],['Arrendar casa',()=>{if(S.age<18)return toast('Precisas de 18 anos');if(S.f.rent)return toast('Já arrendaste');S.f.rent=1;toast('Contrato de renda assinado');checkMis();casa()},S.f.rent],
+ ['Comprar casa (Kz 8.000.000)',()=>{if(S.age<18)return toast('Precisas de 18 anos');if(pay(8e6,()=>S.own.casa=1,'Casa própria! 🏡'))casa()},S.own.casa],
+ ['Constituir família (Kz 200.000)',()=>{if(S.age<22)return toast('Precisas de 22 anos');if(pay(2e5,()=>S.f.fam=1,'Família construída 👨‍👩‍👧'))checkMis();casa()},S.f.fam],['Sair',closeM]])}
+function escola(){modal('🏫 Escola','Nível de estudo: <b>'+edu(S)+'</b> (progresso '+(S.eduPts%10)+'/10)',[['Estudar (Kz 500, -15 energia)',()=>{if(S.age<6)return toast('Ainda és muito novo');if(S.en<15)return toast('Estás cansado');if(edu(S)>=10)return toast('Já terminaste os estudos');if(pay(500,()=>{S.en-=15;S.food-=3;S.eduPts+=2.5},'+Conhecimento 📚')){checkMis();escola()}}],['Sair',closeM]])}
+function mercado(){const it=[['Pão',150,10],['Refeição completa',1500,35],['Funge com peixe',3000,55],['Água',200,3]];
+ modal('🛒 Mercado','Preços ajustados ao custo de vida de '+S.prov+'.',[...it.map(([n,c,v])=>[`${n} ${fmt(c*PROV.find(p=>p[0]==S.prov)[4])}`,()=>{if(pay(c*PROV.find(p=>p[0]==S.prov)[4],()=>{S.food=clamp(S.food+v);S.f.ate=1;if(v>50)S.hp=clamp(S.hp+5)},'Comeste: '+n)){checkMis();mercado()}}]),['Sair',closeM]])}
+function trab(){const j=S.job!=null?JOBS[S.job]:null;
+ modal('💼 Centro de Emprego',j?`Emprego atual: <b>${j.n}</b> · nível ${Math.min(5,Math.floor(S.turns/8))} · turnos: ${S.turns}`:'Escolhe um trabalho.',[
+ ...JOBS.map((x,i)=>[`${x.n} (${fmt(x.s)}/dia)`,()=>{if(S.age<x.a)return toast('Idade mínima: '+x.a);if(edu(S)<x.e)return toast('Nível de estudo mínimo: '+x.e);if(x.mota&&!S.own.mota)return toast('Precisas de uma mota');S.job=i;toast('Novo emprego: '+x.n);trab()},S.age<x.a||S.age>=60]),
+ ['Fazer turno (-20 energia)',()=>{if(S.job==null)return toast('Escolhe um emprego');if(S.en<20)return toast('Estás cansado');const x=JOBS[S.job],l=Math.min(5,Math.floor(S.turns/8)),p=x.s*(1+.2*l)*(1+edu(S)*.02);S.en-=20;S.food-=6;S.money+=p;S.turns++;S.rep+=1;toast('Ganhaste '+fmt(p));checkMis();hud();trab()}],
+ ['Abrir empresa (Kz 500.000)',()=>{if(S.age<20)return toast('Precisas de 20 anos');if(pay(5e5,()=>S.own.biz=1,'Empresa aberta! +Kz 700/dia'))checkMis();trab()},S.own.biz],['Sair',closeM]])}
+function hosp(){modal('🏥 Hospital','Saúde atual: '+Math.round(S.hp)+'%',[['Consulta e tratamento (Kz 4.000)',()=>{if(pay(4000,()=>S.hp=clamp(S.hp+40),'Saúde recuperada ❤'))hosp()}],['Sair',closeM]])}
+function loja(){modal('👕 Loja de Roupa','Renova o visual por Kz 5.000.',[['Roupa nova + visual (Kz 5.000)',()=>{if(S.money<5000)return toast('Sem dinheiro suficiente');custom(5000)}],['Sair',closeM]])}
+function stand(){modal('🏍 Stand de Veículos','Mota aumenta velocidade e dá acesso a mototaxista. Carro dá mais velocidade.',[['Comprar mota (Kz 650.000)',()=>{if(S.age<16)return toast('Idade mínima: 16');if(pay(65e4,()=>S.own.mota=1,'Mota comprada! 🏍'))checkMis();stand()},S.own.mota],['Comprar carro (Kz 4.500.000)',()=>{if(S.age<18)return toast('Idade mínima: 18');if(pay(45e5,()=>S.own.carro=1,'Carro comprado! 🚗'))stand()},S.own.carro],['Sair',closeM]])}
+function est(){mapM()}
+function custom(cost){
+ const t=JSON.parse(JSON.stringify(S.app));
+ const label=k=>typeof OPT[k][t[k]]=='string'&&OPT[k][t[k]][0]!='#'?OPT[k][t[k]]:'#'+(t[k]+1);
+ const draw=()=>{const c=$('pv').getContext('2d');c.clearRect(0,0,120,140);c.fillStyle='#232850';c.fillRect(0,0,120,140);drawChar(c,60,125,t,2)};
+ const rows=KEYS.map(k=>`<div class="row"><button data-k="${k}" data-d="-1" aria-label="Anterior ${LBL[k]}">◀</button><span>${LBL[k]}: <b id="lab-${k}">${label(k)}</b></span><button data-k="${k}" data-d="1" aria-label="Próximo ${LBL[k]}">▶</button></div>`).join('');
+ modal('Personaliza o teu personagem',`<canvas id="pv" width="120" height="140" style="display:block;margin:auto;width:120px;image-rendering:pixelated"></canvas>${rows}`,[['Confirmar',()=>{if(cost&&!pay(cost))return;S.app=t;closeM();hud();checkMis();doneC()},0,'gold'],['Cancelar',()=>{closeM();doneC()}]]);
+ draw();
+ $('mb').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k,n=OPT[k].length;
+  t[k]=(t[k]+ +b.dataset.d+n)%n;
+  $('lab-'+k).textContent=label(k);
+  draw();
+ });
+}
+function banda(){if(S.age<14)return toast('Precisas de 14 anos');if(S.en<15)return toast('Estás cansado');
+ const op={n:rnd(['Zeca do Cazenga','Bruno da Banda','Lelo','Dino Kuduro Jr.']),hp:60+S.rep/2};const me={hp:100};let guard=0;
+ const log=[];const upd=()=>{modal('🥊 Batalha na Banda',`<div>Tu</div><div class="hp"><i style="width:${me.hp}%"></i></div><div style="margin-top:6px">${op.n}</div><div class="hp"><i style="width:${clamp(op.hp/(60+S.rep/2)*100)}%;background:#e33"></i></div><p style="font-size:13px">${log.slice(-3).join('<br>')}</p>`,[['Soco',()=>mv(1)],['Chute',()=>mv(1.3,.2)],['Defesa',()=>{guard=1;mv(0)}],['Especial',()=>mv(2,.35)],['Fugir',closeM]])};
+ const mv=(m,miss=0)=>{const base=12+edu(S)+S.rep/20;if(m&&Math.random()>miss){const d=Math.round(base*m*(.7+Math.random()*.6));op.hp-=d;log.push('Acertaste: -'+d)}else if(m)log.push('Falhaste o golpe!');else log.push('Estás em guarda 🛡');
+  S.en=clamp(S.en-4);if(op.hp<=0){const r=3000+S.rep*20;S.money+=r;S.rep+=5;S.food-=5;hud();return modal('Vitória! 🏆',`Ganhaste ${fmt(r)} e respeito na banda.`,[['Continuar',closeM,0,'gold']])}
+  let d=Math.round(5+Math.random()*10);if(guard){d=Math.round(d/3);guard=0}me.hp-=d;log.push(op.n+' respondeu: -'+d);if(me.hp<=0){S.hp=clamp(S.hp-10);S.rep=Math.max(0,S.rep-2);hud();return modal('Derrota',op.n+' foi melhor hoje. Treina e volta mais forte.',[['Continuar',closeM]])}upd()};upd()}
+function mapM(){const dist=(a,b)=>Math.hypot(a[2]-b[2],a[3]-b[3]);const cur=PROV.find(p=>p[0]==S.prov);
+ modal('🗺 Mapa de Angola (esquemático)','<div id="mapbox"></div><small>Toca numa província para viajar. Custo depende da distância (mota -50%).</small>',[['Fechar',closeM]]);
+ PROV.forEach(p=>{const b=document.createElement('button');b.style.left=p[2]+'%';b.style.top=p[3]+'%';b.textContent=p[0];if(p[0]==S.prov){b.style.background='#cc092f'}
+  b.onclick=()=>{if(p[0]==S.prov)return toast('Já estás aqui');const c=Math.round(dist(cur,p)*350*(S.own.mota?.5:1));if(S.age<12)return toast('És muito novo para viajar sozinho');if(S.en<15)return toast('Estás cansado');
+   modal('Viajar para '+p[1],'Bilhete: '+fmt(c),[['Viajar',()=>{if(pay(c,()=>{S.en-=15;S.prov=p[0];S.city=p[1];S.bairro=rnd(BAIRROS[p[0]]||['Bairro Central','Bairro Popular','Zona Nova']);S.f.trav=1;S.px=320;S.py=200},'Chegaste a '+p[1]+' ✈')){closeM();checkMis();hud()}},0,'gold'],['Voltar',mapM]])};$('mapbox').appendChild(b)})}
+function misM(){modal('🎯 Missões','<div>'+MIS.map((m,i)=>`<div class="row"><span>${S.mdone[i]?'✅':'⬜'} ${m[0]}</span><small>${fmt(m[2])}</small></div>`).join('')+'</div>',[['Fechar',closeM]])}
+// ---------- Fluxo ----------
+function newGame(){const tot=CLASSES.reduce((a,c)=>a+c[1],0);let r=Math.random()*tot,ci=0;for(;ci<2&&r>CLASSES[ci][1];ci++)r-=CLASSES[ci][1];
+ const p=rnd(PROV),k=CLASSES[ci];
+ S={prov:p[0],city:p[1],bairro:rnd(BAIRROS[p[0]]||['Bairro Central','Bairro Popular','Zona Nova']),cls:ci,money:k[2],age:0,day:0,hp:100,food:80,en:100,eduPts:0,rep:0,job:null,turns:0,own:{},f:{},mdone:[],px:320,py:200,app:{hair:0,hc:0,skin:2,shirt:0,shoe:0,cap:0,gl:0}};
+ modal('O teu nascimento…',`<p>Bem-vindo ao mundo, filho de Angola!</p><p>📍 Província: <b>${S.prov}</b> · Cidade: <b>${S.city}</b><br>🏘 Bairro: <b>${S.bairro}</b><br>👪 Classe social: <b>${k[0]}</b><br>💰 ${k[3]}</p>`,[['Continuar',()=>custom0(),0,'gold']])}
+let CD=null;const doneC=()=>{if(CD){const f=CD;CD=null;f()}};
+function custom0(){CD=startGame;custom()}
+function startGame(){$('menu').style.display='none';$('game').style.display='block';hud();clearInterval(tick);tick=setInterval(step,3000);toast('A crescer…')}
+function toMenu(){save(1);clearInterval(tick);$('game').style.display='none';$('menu').style.display='flex'}
+$('bPlay').onclick=()=>{const sv=load();if(sv)modal('Jogar','Encontrámos um jogo guardado.',[['Continuar',()=>{S=sv;closeM();startGame()},0,'gold'],['Nova vida',()=>{closeM();newGame()}]]);else newGame()};
+$('bOpt').onclick=()=>modal('Opções','<p>Controlos: setas ou WASD para andar, E ou Espaço para entrar. No telemóvel usa os botões.</p>',[['Apagar progresso',()=>{localStorage.removeItem('bnb_save');toast('Progresso apagado')}],['Fechar',closeM]]);
+$('bCred').onclick=()=>modal('Créditos','<p>Batalha na Banda 🇦🇴<br>Versão 1: base jogável.<br>Feito com orgulho angolano.</p>',[['Fechar',closeM]]);
+$('bExit').onclick=()=>modal('Sair','Obrigado por jogares! Podes fechar este separador. O progresso fica guardado.',[['Fechar',closeM]]);
+$('bAct').onclick=()=>near&&openB(near);$('bMap').onclick=mapM;$('bMis').onclick=misM;$('bSave').onclick=()=>save();$('bMenu').onclick=toMenu;
+document.querySelectorAll('#pad [data-k]').forEach(b=>{const k=b.dataset.k;['pointerdown'].forEach(e=>b.addEventListener(e,ev=>{ev.preventDefault();keys[k]=1}));['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,()=>keys[k]=0))});
+const KM={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'};
+addEventListener('keydown',e=>{if(KM[e.key]){keys[KM[e.key]]=1;e.preventDefault()}if((e.key=='e'||e.key==' ')&&near&&!isOpen()&&S&&$('game').style.display=='block'){e.preventDefault();openB(near)}});
+addEventListener('keyup',e=>{if(KM[e.key])keys[KM[e.key]]=0});
+loop();
+</script>
+</body>
+</html>
